@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:albay_1_pas_flutter/components/resi_pembayaran_dialog.dart';
+import 'package:albay_1_pas_flutter/controllers/cart_controller.dart';
+import 'package:albay_1_pas_flutter/models/cart_item_model.dart';
 import 'package:albay_1_pas_flutter/models/makanan_model.dart';
+import 'package:albay_1_pas_flutter/utils/currency_helper.dart';
 
 class TransaksiController extends GetxController {
   late MakananModel makanan;
 
-  
   final TextEditingController txtJumlah = TextEditingController(text: "1");
   final RxInt jumlah = 1.obs;
 
-  
   final RxDouble subtotal = 0.0.obs;
+  final RxDouble diskon = 0.0.obs;
   final RxDouble ppn = 0.0.obs;
   final RxDouble totalBayar = 0.0.obs;
   final RxBool sudahHitung = false.obs;
@@ -18,28 +21,13 @@ class TransaksiController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-   
     makanan = Get.arguments as MakananModel;
   }
 
-  
-  double parseHarga(String hargaStr) {
-    String clean = hargaStr.replaceAll(RegExp(r'[^0-9]'), '');
-    return double.tryParse(clean) ?? 0.0;
-  }
+  double parseHarga(String hargaStr) => CurrencyHelper.parseHarga(hargaStr);
 
-  
-  String formatRupiah(num number) {
-    int intVal = number.round();
-    String str = intVal.toString();
-    String formatted = str.replaceAllMapped(
-      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-      (Match m) => '${m[1]}.',
-    );
-    return 'Rp $formatted';
-  }
+  String formatRupiah(num number) => CurrencyHelper.formatRupiah(number);
 
-  
   void tambahJumlah() {
     jumlah.value++;
     txtJumlah.text = jumlah.value.toString();
@@ -48,7 +36,6 @@ class TransaksiController extends GetxController {
     }
   }
 
-  
   void kurangJumlah() {
     if (jumlah.value > 1) {
       jumlah.value--;
@@ -59,9 +46,8 @@ class TransaksiController extends GetxController {
     }
   }
 
-  
   void onJumlahChanged(String val) {
-    int? parsed = int.tryParse(val);
+    final int? parsed = int.tryParse(val);
     if (parsed != null && parsed > 0) {
       jumlah.value = parsed;
       if (sudahHitung.value) {
@@ -70,21 +56,37 @@ class TransaksiController extends GetxController {
     }
   }
 
- 
   void hitung() {
     int qty = int.tryParse(txtJumlah.text) ?? jumlah.value;
     if (qty <= 0) qty = 1;
 
-    double hargaMakanan = parseHarga(makanan.harga);
+    final double hargaMakanan = parseHarga(makanan.harga);
     subtotal.value = hargaMakanan * qty;
-    ppn.value = subtotal.value * 0.05;
-    totalBayar.value = subtotal.value + ppn.value;
+    diskon.value = subtotal.value * CartController.diskonRate;
+    final double hargaSetelahDiskon = subtotal.value - diskon.value;
+    ppn.value = hargaSetelahDiskon * CartController.ppnRate;
+    totalBayar.value = hargaSetelahDiskon + ppn.value;
     sudahHitung.value = true;
   }
 
- 
+  void tambahKeCart() {
+    final int? qty = int.tryParse(txtJumlah.text);
+    if (qty == null || qty <= 0) {
+      Get.snackbar(
+        "Peringatan",
+        "Jumlah makanan minimal harus 1!",
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.redAccent,
+        colorText: Colors.white,
+      );
+      return;
+    }
+    jumlah.value = qty;
+    CartController.to.tambahPesanan(makanan, jumlah: qty);
+  }
+
   void prosesBayar() {
-    int? qty = int.tryParse(txtJumlah.text);
+    final int? qty = int.tryParse(txtJumlah.text);
     if (qty == null || qty <= 0) {
       Get.snackbar(
         "Peringatan",
@@ -99,11 +101,9 @@ class TransaksiController extends GetxController {
     jumlah.value = qty;
     hitung();
 
-    
     tampilkanDialogKonfirmasi();
   }
 
- 
   void tampilkanDialogKonfirmasi() {
     Get.defaultDialog(
       title: "Konfirmasi Pembelian",
@@ -124,7 +124,11 @@ class TransaksiController extends GetxController {
                   width: 140,
                   height: 90,
                   color: Colors.grey.shade200,
-                  child: const Icon(Icons.fastfood, size: 40, color: Colors.grey),
+                  child: const Icon(
+                    Icons.fastfood,
+                    size: 40,
+                    color: Colors.grey,
+                  ),
                 ),
               ),
             ),
@@ -141,7 +145,7 @@ class TransaksiController extends GetxController {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text("Subtotal:"),
+              const Text("Harga (Subtotal):"),
               Text(
                 formatRupiah(subtotal.value),
                 style: const TextStyle(fontWeight: FontWeight.w600),
@@ -152,9 +156,23 @@ class TransaksiController extends GetxController {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text("PPN (5%):"),
+              const Text("Diskon (10%):"),
               Text(
-                formatRupiah(ppn.value),
+                "- ${formatRupiah(diskon.value)}",
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: Colors.red.shade600,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text("PPN (12%):"),
+              Text(
+                "+ ${formatRupiah(ppn.value)}",
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
             ],
@@ -187,13 +205,20 @@ class TransaksiController extends GetxController {
         ),
         onPressed: () {
           Get.back();
-          Get.snackbar(
-            "Berhasil",
-            "Transaksi untuk ${makanan.namaMakanan} berhasil diproses!",
-            snackPosition: SnackPosition.BOTTOM,
-            backgroundColor: Colors.green,
-            colorText: Colors.white,
-            duration: const Duration(seconds: 3),
+          final DateTime now = DateTime.now();
+          final String nomorResi =
+              "RESI-${now.year}${_twoDigits(now.month)}${_twoDigits(now.day)}-${now.millisecondsSinceEpoch.toString().substring(8)}";
+          final String waktuTransaksi =
+              "${_twoDigits(now.day)}/${_twoDigits(now.month)}/${now.year} ${_twoDigits(now.hour)}:${_twoDigits(now.minute)}";
+
+          showResiPembayaranNotification(
+            nomorResi: nomorResi,
+            waktuTransaksi: waktuTransaksi,
+            pesanan: [CartItemModel(makanan: makanan, jumlah: jumlah.value)],
+            subtotal: formatRupiah(subtotal.value),
+            diskon: formatRupiah(diskon.value),
+            ppn: formatRupiah(ppn.value),
+            totalBayar: formatRupiah(totalBayar.value),
           );
         },
         child: const Text("Selesai"),
@@ -207,6 +232,8 @@ class TransaksiController extends GetxController {
       ),
     );
   }
+
+  String _twoDigits(int value) => value.toString().padLeft(2, '0');
 
   @override
   void onClose() {

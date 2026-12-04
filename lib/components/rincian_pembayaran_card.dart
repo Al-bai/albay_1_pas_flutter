@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 
-/// Component reusable untuk menampilkan rincian pembayaran (Subtotal, PPN, Total Bayar)
+/// Component reusable untuk menampilkan rincian pembayaran
+/// (Harga/Subtotal, Diskon 10%, PPN 12%, Total Bayar).
 class RincianPembayaranCard extends StatelessWidget {
   final String subtotal;
+  final String diskon;
   final String ppn;
   final String totalBayar;
 
   const RincianPembayaranCard({
     super.key,
     required this.subtotal,
+    required this.diskon,
     required this.ppn,
     required this.totalBayar,
   });
@@ -38,9 +41,15 @@ class RincianPembayaranCard extends StatelessWidget {
               ],
             ),
             const Divider(height: 20),
-            _buildRow("Subtotal (Harga × Jumlah)", subtotal),
+            _buildRow("Harga (Subtotal)", subtotal),
             const SizedBox(height: 8),
-            _buildRow("PPN (5%)", ppn),
+            _buildRow(
+              "Diskon (10%)",
+              "- $diskon",
+              valueColor: Colors.red.shade600,
+            ),
+            const SizedBox(height: 8),
+            _buildRow("PPN (12%)", "+ $ppn"),
             const Divider(height: 20),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -68,7 +77,7 @@ class RincianPembayaranCard extends StatelessWidget {
     );
   }
 
-  Widget _buildRow(String label, String value) {
+  Widget _buildRow(String label, String value, {Color? valueColor}) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -78,7 +87,11 @@ class RincianPembayaranCard extends StatelessWidget {
         ),
         Text(
           value,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: valueColor ?? Colors.black87,
+          ),
         ),
       ],
     );

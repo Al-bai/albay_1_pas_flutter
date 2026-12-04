@@ -24,10 +24,11 @@ class TransaksiPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-          
             Card(
               elevation: 2,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
               child: Padding(
                 padding: const EdgeInsets.all(12.0),
                 child: Row(
@@ -43,7 +44,11 @@ class TransaksiPage extends StatelessWidget {
                           width: 100,
                           height: 90,
                           color: Colors.grey.shade200,
-                          child: const Icon(Icons.fastfood, size: 40, color: Colors.grey),
+                          child: const Icon(
+                            Icons.fastfood,
+                            size: 40,
+                            color: Colors.grey,
+                          ),
                         ),
                       ),
                     ),
@@ -54,7 +59,10 @@ class TransaksiPage extends StatelessWidget {
                         children: [
                           Text(
                             controller.makanan.namaMakanan,
-                            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                           const SizedBox(height: 6),
                           Text(
@@ -73,11 +81,11 @@ class TransaksiPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-
-          
             Card(
               elevation: 2,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Column(
@@ -85,7 +93,10 @@ class TransaksiPage extends StatelessWidget {
                   children: [
                     const Text(
                       "Jumlah Makanan yang Dibeli",
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     Row(
@@ -105,7 +116,9 @@ class TransaksiPage extends StatelessWidget {
                               fontWeight: FontWeight.bold,
                             ),
                             decoration: InputDecoration(
-                              contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                              contentPadding: const EdgeInsets.symmetric(
+                                vertical: 8,
+                              ),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(8),
                               ),
@@ -125,13 +138,31 @@ class TransaksiPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-
             PrimaryButton(
               text: "Bayar",
               onPressed: controller.prosesBayar,
             ),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              height: 45,
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.blueAccent,
+                  side: const BorderSide(color: Colors.blueAccent),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                onPressed: controller.tambahKeCart,
+                icon: const Icon(Icons.add_shopping_cart),
+                label: const Text(
+                  "Tambah ke Cart",
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
             const SizedBox(height: 20),
-
             Obx(() {
               if (!controller.sudahHitung.value) {
                 return const SizedBox.shrink();
@@ -139,8 +170,11 @@ class TransaksiPage extends StatelessWidget {
 
               return RincianPembayaranCard(
                 subtotal: controller.formatRupiah(controller.subtotal.value),
+                diskon: controller.formatRupiah(controller.diskon.value),
                 ppn: controller.formatRupiah(controller.ppn.value),
-                totalBayar: controller.formatRupiah(controller.totalBayar.value),
+                totalBayar: controller.formatRupiah(
+                  controller.totalBayar.value,
+                ),
               );
             }),
           ],

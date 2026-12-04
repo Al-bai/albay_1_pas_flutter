@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:albay_1_pas_flutter/controllers/cart_controller.dart';
 import 'package:albay_1_pas_flutter/controllers/detail_makanan_controller.dart';
 import 'package:albay_1_pas_flutter/components/primaryButton.dart';
+import 'package:albay_1_pas_flutter/routes.dart';
 
 class DetailMakananPage extends StatelessWidget {
   const DetailMakananPage({super.key});
@@ -9,6 +11,7 @@ class DetailMakananPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(DetailMakananController());
+    final cartController = CartController.to;
 
     return Scaffold(
       appBar: AppBar(
@@ -17,6 +20,19 @@ class DetailMakananPage extends StatelessWidget {
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        actions: [
+          Obx(
+            () => IconButton(
+              tooltip: "Buka Cart",
+              onPressed: () => Get.toNamed(Routes.cart),
+              icon: Badge(
+                isLabelVisible: cartController.totalItem > 0,
+                label: Text("${cartController.totalItem}"),
+                child: const Icon(Icons.shopping_cart_outlined),
+              ),
+            ),
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
@@ -35,7 +51,11 @@ class DetailMakananPage extends StatelessWidget {
                   height: 220,
                   width: double.infinity,
                   color: Colors.grey.shade200,
-                  child: const Icon(Icons.fastfood, size: 60, color: Colors.grey),
+                  child: const Icon(
+                    Icons.fastfood,
+                    size: 60,
+                    color: Colors.grey,
+                  ),
                 ),
               ),
             ),
@@ -67,7 +87,11 @@ class DetailMakananPage extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               controller.makanan.deskripsi,
-              style: TextStyle(fontSize: 15, color: Colors.grey.shade800, height: 1.5),
+              style: TextStyle(
+                fontSize: 15,
+                color: Colors.grey.shade800,
+                height: 1.5,
+              ),
             ),
             const SizedBox(height: 32),
 
@@ -75,6 +99,26 @@ class DetailMakananPage extends StatelessWidget {
             PrimaryButton(
               text: "Beli Sekarang",
               onPressed: controller.goToTransaksi,
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              height: 45,
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.blueAccent,
+                  side: const BorderSide(color: Colors.blueAccent),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                onPressed: controller.tambahKeCart,
+                icon: const Icon(Icons.add_shopping_cart),
+                label: const Text(
+                  "Tambah ke Cart",
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                ),
+              ),
             ),
           ],
         ),
